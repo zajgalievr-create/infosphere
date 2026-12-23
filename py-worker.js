@@ -2,15 +2,20 @@
 import { loadPyodide } from './pyodide/pyodide.mjs';
 
 const PRELUDE = `
-import builtins, io, sys
+import builtins, io, os, shutil, sys
 def _inp(prompt=''):
     line = sys.stdin.readline()
     if not line:
         raise EOFError('Енгізетін дерек қалмады')
     return line.rstrip('\\n')
 builtins.input = _inp
+_home = '/tmp/oqu'
 def _begin(text):
     sys.stdin = io.StringIO(text)
+    # алдыңғы кодтың файлдары қалмасын: әр іске қосу бос бумадан басталады
+    shutil.rmtree(_home, ignore_errors=True)
+    os.makedirs(_home, exist_ok=True)
+    os.chdir(_home)
 def _flush():
     sys.stdout.flush(); sys.stderr.flush()
 `;
