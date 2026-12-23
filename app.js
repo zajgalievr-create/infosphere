@@ -7,7 +7,7 @@ const app = $('#app');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const PL = window.PLANETS;
-const VER = '0.4.2';
+const VER = '0.4.3';
 
 /* ---------- белгішелер ---------- */
 const line = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -268,7 +268,10 @@ const HINT = { fill: 'Төмендегі сөздерді бас', ord: 'Жол�
 function sampleInput(code) {
   const nums = ['5', '3', '8', '2'], words = ['Әлия', 'Алматы', 'Python', 'кітап'];
   let a = 0, b = 0;
-  return (code.match(/(?:int\s*\(\s*|float\s*\(\s*)?\binput\s*\(/g) || []).map(m => m[0] === 'i' && m.startsWith('input') ? words[b++ % 4] : nums[a++ % 4]).join('\n');
+  const calls = code.match(/(?:int\s*\(\s*|float\s*\(\s*)?\binput\s*\(/g) || [];
+  /* input() цикл ішінде тұрса, бір мән жетпейді: бірнеше айналымға жететіндей етіп қайталаймыз */
+  const all = calls.length && /^\s*(for|while)\b/m.test(code) ? [].concat(calls, calls, calls, calls) : calls;
+  return all.map(m => m.startsWith('input') ? words[b++ % 4] : nums[a++ % 4]).join('\n');
 }
 const needsInput = c => /\binput\s*\(/.test(c);
 
