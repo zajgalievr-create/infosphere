@@ -5,7 +5,7 @@ import os, re, json, hashlib
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
 ver = re.search(r"VER = '([^']+)'", open('app.js', encoding='utf-8').read()).group(1)
-files = ['./', 'index.html', 'styles.css', 'format.js', 'pito.js', 'app.js', 'py-worker.js', 'manifest.webmanifest']
+files = ['./', 'index.html', 'styles.css', 'format.js', 'pito.js', 'python.js', 'app.js', 'py-worker.js', 'manifest.webmanifest']
 for d in ['content', 'fonts', 'icons', 'pyodide', 'img/st']:
     for f in sorted(os.listdir(d)):
         if f.startswith('.') or f.endswith('_a.webp'): continue
