@@ -1,0 +1,5 @@
+# Android қол қою кілті мен APK бұл ашық репозиторийге салынбайды
+*.keystore
+*.jks
+*keystore-password*
+*.apk
