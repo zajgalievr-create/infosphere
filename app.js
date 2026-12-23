@@ -7,7 +7,7 @@ const app = $('#app');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const PL = window.PLANETS;
-const VER = '0.4.0';
+const VER = '0.4.1';
 
 /* ---------- белгішелер ---------- */
 const line = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -43,7 +43,7 @@ const ring = (pct, inner, size = 54) => {
   return `<span class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" class="r0"/>${pct > 0 ? `<circle cx="24" cy="24" r="${r}" class="r1" stroke-dasharray="${c * Math.min(1, pct)} ${c}" transform="rotate(-90 24 24)"/>` : ''}</svg><b>${inner}</b></span>`;
 };
 /* мәтіндегі `код` және print() сияқты атауларды код түрінде көрсету */
-const rich = s => esc(s).split('`').map((t, i) => i % 2 ? `<code>${t}</code>` : t.replace(/(^|[^\w.])([A-Za-z_][\w.]*\(\))/g, '$1<code>$2</code>')).join('');
+const rich = s => esc(s).split('`').map((t, i) => i % 2 ? `<code>${t}</code>` : t.replace(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*/g, '<b>$1</b>').replace(/(^|[^\w.])([A-Za-z_][\w.]*\(\))/g, '$1<code>$2</code>')).join('');
 
 /* ---------- күй ---------- */
 const KEY = 'infosphere.py.v1';
@@ -95,7 +95,7 @@ async function loadPlanet(id) {
 const lessonsOf = i => { const c = CONTENT[PL[i].id]; return c ? c.lessons : []; };
 const secDone = i => { const ls = lessonsOf(i); return ls.length > 0 && ls.every((_, k) => doneSet(PL[i].id).includes(k)); };
 const secPct = i => { const ls = lessonsOf(i); return ls.length ? ls.filter((_, k) => doneSet(PL[i].id).includes(k)).length / ls.length : 0; };
-const secOpen = i => S.openAll || i === 0 || S.jump.includes(PL[i].id) || secDone(i) || secDone(i - 1);
+const secOpen = i => S.openAll || i === 0 || S.jump.includes(PL[i].id) || doneSet(PL[i].id).length > 0 || secDone(i - 1);
 const curSec = () => { if (S.sec !== null && PL[S.sec] && secOpen(S.sec)) return S.sec; const i = PL.findIndex((_, k) => !secDone(k)); return i < 0 ? PL.length - 1 : i; };
 const nextLesson = i => lessonsOf(i).findIndex((_, k) => !doneSet(PL[i].id).includes(k));
 const resumeOf = (pid, k) => { const r = S.resume[pid + '/' + k], c = CONTENT[pid]; return r && c && r.p > 0 && r.p < c.lessons[k].items.length ? r : null; };
@@ -264,6 +264,12 @@ function prepItem() {
   L.st = st; L.fb = null; L.tries = 0;
 }
 const HINT = { fill: 'Төмендегі сөздерді бас', ord: 'Жолдарды дұрыс ретпен бас', bug: 'Қате жолды бас', in: 'Жауабыңды жаз', code: 'Кодты жазып, іске қосып көр' };
+/* түсіндірмедегі input() үшін дайын мәндер: әр оқуға біреуден */
+function sampleInput(code) {
+  const nums = ['5', '3', '8', '2'], words = ['Әлия', 'Алматы', 'Python', 'кітап'];
+  let a = 0, b = 0;
+  return (code.match(/(?:int\s*\(\s*|float\s*\(\s*)?\binput\s*\(/g) || []).map(m => m[0] === 'i' && m.startsWith('input') ? words[b++ % 4] : nums[a++ % 4]).join('\n');
+}
 const needsInput = c => /\binput\s*\(/.test(c);
 
 /* код терезесі: main.py және Консоль қойындылары */
@@ -299,7 +305,7 @@ function lessonView() {
   if (it.t !== 'brief') b += `<section class="inst"><p>${rich(it.q)}</p>${hint ? `<div class="hintl">${ic('info')}${hint}</div>` : ''}</section>`;
   if (it.t === 'brief') {
     b += it.parts.map((p, n) => p.text !== undefined ? `<section class="inst"><p>${rich(p.text)}</p></section>` : putIde('b' + n, () => {
-      if (st.stdin['b' + n] === undefined && needsInput(p.code)) st.stdin['b' + n] = /int\s*\(\s*input/.test(p.code) ? '5\n3' : 'Әлия';
+      if (st.stdin['b' + n] === undefined && needsInput(p.code)) st.stdin['b' + n] = sampleInput(p.code);
       return ide('b' + n, { body: staticCode(p.code), run: true, input: needsInput(p.code) });
     })).join('');
   }
